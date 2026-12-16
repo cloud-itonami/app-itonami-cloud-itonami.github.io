@@ -11,17 +11,17 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace regenerateCatalogSurface {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
-    };
-    designSystemVersion: {
-      displayName: 'DesignSystemVersion';
-      multiplicity: false;
-      nullable: true;
-      type: 'string';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -29,17 +29,23 @@ export namespace regenerateCatalogSurface {
       nullable: false;
       type: 'boolean';
     };
+    entityId: {
+      displayName: 'EntityId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    entryCount: {
+      displayName: 'EntryCount';
+      multiplicity: false;
+      nullable: true;
+      type: 'integer';
+    };
     executionMode: {
       displayName: 'ExecutionMode';
       multiplicity: false;
       nullable: false;
       type: 'string';
-    };
-    generatedAt: {
-      displayName: 'GeneratedAt';
-      multiplicity: false;
-      nullable: false;
-      type: 'timestamp';
     };
     governanceStatus: {
       displayName: 'GovernanceStatus';
@@ -47,32 +53,38 @@ export namespace regenerateCatalogSurface {
       nullable: false;
       type: 'string';
     };
-    harnessId: {
-      displayName: 'HarnessId';
-      multiplicity: false;
-      nullable: true;
-      type: 'string';
-    };
-    isDriftFree: {
-      displayName: 'IsDriftFree';
+    isActive: {
+      displayName: 'IsActive';
       multiplicity: false;
       nullable: false;
       type: 'boolean';
     };
-    pipelineId: {
-      displayName: 'PipelineId';
+    lastRegeneratedAt: {
+      displayName: 'LastRegeneratedAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
       type: 'string';
     };
-    sourceRegistryHash: {
-      displayName: 'SourceRegistryHash';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    surfaceTitle: {
+      displayName: 'SurfaceTitle';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    surfaceId: {
-      displayName: 'SurfaceId';
+    surfaceUrl: {
+      displayName: 'SurfaceUrl';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -92,30 +104,34 @@ export namespace regenerateCatalogSurface {
   };
 
   /**
-   * Triggers a full regeneration of the static catalog HTML from current registry data.
+   * Triggers a full regeneration of the catalog surface from the current registry state via the nbb pipeline.
    */
   export interface Params {
-    readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly designSystemVersion?: ActionParam.PrimitiveType<'string'> | null;
+    readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly executionMode: ActionParam.PrimitiveType<'string'>;
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
 
-    readonly generatedAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly entryCount?: ActionParam.PrimitiveType<'integer'> | null;
+
+    readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly harnessId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly isActive: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly isDriftFree: ActionParam.PrimitiveType<'boolean'>;
+    readonly lastRegeneratedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly pipelineId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly sourceRegistryHash: ActionParam.PrimitiveType<'string'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly surfaceId: ActionParam.PrimitiveType<'string'>;
+    readonly surfaceTitle: ActionParam.PrimitiveType<'string'>;
+
+    readonly surfaceUrl: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,7 +141,7 @@ export namespace regenerateCatalogSurface {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Triggers a full regeneration of the static catalog HTML from current registry data.
+     * Triggers a full regeneration of the catalog surface from the current registry state via the nbb pipeline.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: regenerateCatalogSurface.Params,
@@ -140,30 +156,32 @@ export namespace regenerateCatalogSurface {
 }
 
 /**
- * Triggers a full regeneration of the static catalog HTML from current registry data.
+ * Triggers a full regeneration of the catalog surface from the current registry state via the nbb pipeline.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"string">} [designSystemVersion]
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"string">} entityId
+ * @param {ActionParam.PrimitiveType<"integer">} [entryCount]
  * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"timestamp">} generatedAt
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} [harnessId]
- * @param {ActionParam.PrimitiveType<"boolean">} isDriftFree
- * @param {ActionParam.PrimitiveType<"string">} [pipelineId]
- * @param {ActionParam.PrimitiveType<"string">} sourceRegistryHash
- * @param {ActionParam.PrimitiveType<"string">} surfaceId
+ * @param {ActionParam.PrimitiveType<"boolean">} isActive
+ * @param {ActionParam.PrimitiveType<"timestamp">} [lastRegeneratedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} surfaceTitle
+ * @param {ActionParam.PrimitiveType<"string">} surfaceUrl
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface regenerateCatalogSurface extends ActionDefinition<regenerateCatalogSurface.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'regenerateCatalogSurface';
-    description: 'Triggers a full regeneration of the static catalog HTML from current registry data.';
+    description: 'Triggers a full regeneration of the catalog surface from the current registry state via the nbb pipeline.';
     displayName: 'Regenerate Catalog Surface';
     modifiedEntities: {
       CatalogSurface: {

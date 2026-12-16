@@ -2,6 +2,9 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { GovernedActorBusiness } from './GovernedActorBusiness.js';
+import type { DesignSystemComponent } from './DesignSystemComponent.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,36 +20,48 @@ import type {
 
 export namespace RegistryEntry {
   export type PropertyKeys =
+    | 'canonicalTargetId'
+    | 'catalogSurface'
     | 'createdAt'
-    | 'ednPath'
     | 'egressPermitted'
     | 'entityId'
-    | 'entryId'
+    | 'entryName'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isValid'
-    | 'registeredAt'
-    | 'schemaVersion'
+    | 'isPublished'
+    | 'lastModified'
+    | 'ontologyVerificationState'
+    | 'registryVersion'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly businessRecord: $SingleLinkAccessor<GovernedActorBusiness>;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly designSystemComponents: DesignSystemComponent.ObjectSet;
+    readonly governedActors: GovernedActorBusiness.ObjectSet;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CreatedAt'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly createdAt: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'EdnPath'
+     *   display name: 'CatalogSurface'
      */
-    readonly ednPath: $PropType['string'] | undefined;
+    readonly catalogSurface: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CreatedAt'
+     */
+    readonly createdAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -58,13 +73,13 @@ export namespace RegistryEntry {
      *
      *   display name: 'EntityId'
      */
-    readonly entityId: $PropType['string'] | undefined;
+    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'EntryId'
+     *   display name: 'EntryName'
      */
-    readonly entryId: $PropType['string'];
+    readonly entryName: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -80,21 +95,33 @@ export namespace RegistryEntry {
     /**
      *   property status: active
      *
-     *   display name: 'IsValid'
+     *   display name: 'IsPublished'
      */
-    readonly isValid: $PropType['boolean'] | undefined;
+    readonly isPublished: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RegisteredAt'
+     *   display name: 'LastModified'
      */
-    readonly registeredAt: $PropType['timestamp'] | undefined;
+    readonly lastModified: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SchemaVersion'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly schemaVersion: $PropType['integer'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RegistryVersion'
+     */
+    readonly registryVersion: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -128,16 +155,16 @@ export interface RegistryEntry extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'RegistryEntry';
-  primaryKeyApiName: 'entryId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: RegistryEntry.ObjectSet;
     props: RegistryEntry.Props;
     linksType: RegistryEntry.Links;
     strictProps: RegistryEntry.StrictProps;
-    requiredProps: 'entryId';
+    requiredProps: 'entityId';
     apiName: 'RegistryEntry';
-    description: 'A single record within the kotoba-lang/industry registry EDN source file.';
+    description: 'A machine-readable record in the kotoba-lang/industry fleet registry representing a governed-actor business or product surface.';
     displayName: 'Registry Entry';
     icon: {
       type: 'blueprint';
@@ -146,30 +173,39 @@ export interface RegistryEntry extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      businessRecord: $ObjectMetadata.Link<GovernedActorBusiness, false>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      designSystemComponents: $ObjectMetadata.Link<DesignSystemComponent, true>;
+      governedActors: $ObjectMetadata.Link<GovernedActorBusiness, true>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'entryId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CatalogSurface'
+       */
+      catalogSurface: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'EdnPath'
-       */
-      ednPath: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -181,13 +217,13 @@ export interface RegistryEntry extends $ObjectTypeDefinition {
        *
        *   display name: 'EntityId'
        */
-      entityId: $PropertyDef<'string', 'nullable', 'single'>;
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'EntryId'
+       *   display name: 'EntryName'
        */
-      entryId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      entryName: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -203,21 +239,33 @@ export interface RegistryEntry extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsValid'
+       *   display name: 'IsPublished'
        */
-      isValid: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isPublished: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RegisteredAt'
+       *   display name: 'LastModified'
        */
-      registeredAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      lastModified: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SchemaVersion'
+       *   display name: 'OntologyVerificationState'
        */
-      schemaVersion: $PropertyDef<'integer', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RegistryVersion'
+       */
+      registryVersion: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -233,7 +281,7 @@ export interface RegistryEntry extends $ObjectTypeDefinition {
     };
     rid: 'ri.RegistryEntry';
     status: 'ACTIVE';
-    titleProperty: 'entryId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -243,7 +291,7 @@ export const RegistryEntry = {
   type: 'object',
   apiName: 'RegistryEntry',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'entryId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.RegistryEntry',

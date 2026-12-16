@@ -11,10 +11,16 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace registerGovernedActor {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    businessName: {
-      displayName: 'BusinessName';
+    actorName: {
+      displayName: 'ActorName';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     createdAt: {
@@ -47,28 +53,28 @@ export namespace registerGovernedActor {
       nullable: false;
       type: 'string';
     };
-    lastSyncedAt: {
-      displayName: 'LastSyncedAt';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'timestamp';
-    };
-    registryVersion: {
-      displayName: 'RegistryVersion';
-      multiplicity: false;
-      nullable: false;
-      type: 'integer';
-    };
-    status: {
-      displayName: 'Status';
-      multiplicity: false;
-      nullable: false;
       type: 'string';
     };
-    surfaceId: {
-      displayName: 'SurfaceId';
+    registeredAt: {
+      displayName: 'RegisteredAt';
+      multiplicity: false;
+      nullable: false;
+      type: 'timestamp';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
       nullable: true;
+      type: 'string';
+    };
+    statusLabel: {
+      displayName: 'StatusLabel';
+      multiplicity: false;
+      nullable: false;
       type: 'string';
     };
     updatedAt: {
@@ -86,10 +92,12 @@ export namespace registerGovernedActor {
   };
 
   /**
-   * Adds a new governed-actor business entry to the fleet registry.
+   * Registers a new governed-actor business in the fleet with execution mode and egress posture configuration.
    */
   export interface Params {
-    readonly businessName: ActionParam.PrimitiveType<'string'>;
+    readonly actorName: ActionParam.PrimitiveType<'string'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -101,13 +109,13 @@ export namespace registerGovernedActor {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly lastSyncedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly registryVersion: ActionParam.PrimitiveType<'integer'>;
+    readonly registeredAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly status: ActionParam.PrimitiveType<'string'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly surfaceId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly statusLabel: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +125,7 @@ export namespace registerGovernedActor {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Adds a new governed-actor business entry to the fleet registry.
+     * Registers a new governed-actor business in the fleet with execution mode and egress posture configuration.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: registerGovernedActor.Params,
@@ -132,29 +140,30 @@ export namespace registerGovernedActor {
 }
 
 /**
- * Adds a new governed-actor business entry to the fleet registry.
+ * Registers a new governed-actor business in the fleet with execution mode and egress posture configuration.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} businessName
+ * @param {ActionParam.PrimitiveType<"string">} actorName
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"timestamp">} [lastSyncedAt]
- * @param {ActionParam.PrimitiveType<"integer">} registryVersion
- * @param {ActionParam.PrimitiveType<"string">} status
- * @param {ActionParam.PrimitiveType<"string">} [surfaceId]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"timestamp">} registeredAt
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} statusLabel
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface registerGovernedActor extends ActionDefinition<registerGovernedActor.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'registerGovernedActor';
-    description: 'Adds a new governed-actor business entry to the fleet registry.';
+    description: 'Registers a new governed-actor business in the fleet with execution mode and egress posture configuration.';
     displayName: 'Register Governed Actor';
     modifiedEntities: {
       GovernedActorBusiness: {

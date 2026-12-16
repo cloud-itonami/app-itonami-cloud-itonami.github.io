@@ -14,7 +14,9 @@ export {
   CatalogSurface,
   DesignSystemComponent,
   GenerationPipeline,
+  RepositoryAnchor,
   GovernedActorBusiness,
+  SekaiShushuDomain,
   RegistryEntry,
   VerificationHarness,
 } from './ontology/objects.js';

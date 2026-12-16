@@ -11,8 +11,14 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace promoteDesignSystemComponent {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    componentId: {
-      displayName: 'ComponentId';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    componentCategory: {
+      displayName: 'ComponentCategory';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -35,6 +41,12 @@ export namespace promoteDesignSystemComponent {
       nullable: false;
       type: 'boolean';
     };
+    entityId: {
+      displayName: 'EntityId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
     executionMode: {
       displayName: 'ExecutionMode';
       multiplicity: false;
@@ -47,26 +59,26 @@ export namespace promoteDesignSystemComponent {
       nullable: false;
       type: 'string';
     };
-    isUsedInCatalog: {
-      displayName: 'IsUsedInCatalog';
+    isPromoted: {
+      displayName: 'IsPromoted';
       multiplicity: false;
       nullable: false;
       type: 'boolean';
     };
-    lastUpdated: {
-      displayName: 'LastUpdated';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    promotedAt: {
+      displayName: 'PromotedAt';
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
     };
-    libraryVersion: {
-      displayName: 'LibraryVersion';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    surfaceId: {
-      displayName: 'SurfaceId';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
       nullable: true;
       type: 'string';
@@ -77,6 +89,12 @@ export namespace promoteDesignSystemComponent {
       nullable: true;
       type: 'timestamp';
     };
+    usageCount: {
+      displayName: 'UsageCount';
+      multiplicity: false;
+      nullable: true;
+      type: 'integer';
+    };
     validationDigest: {
       displayName: 'ValidationDigest';
       multiplicity: false;
@@ -86,10 +104,12 @@ export namespace promoteDesignSystemComponent {
   };
 
   /**
-   * Marks a DADS component as approved for use in the catalog surface.
+   * Promotes a design-system component for inclusion in catalog surfaces, incrementing its usage tracking.
    */
   export interface Params {
-    readonly componentId: ActionParam.PrimitiveType<'string'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly componentCategory: ActionParam.PrimitiveType<'string'>;
 
     readonly componentName: ActionParam.PrimitiveType<'string'>;
 
@@ -97,19 +117,23 @@ export namespace promoteDesignSystemComponent {
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
+
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isUsedInCatalog: ActionParam.PrimitiveType<'boolean'>;
+    readonly isPromoted: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly lastUpdated?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly libraryVersion: ActionParam.PrimitiveType<'string'>;
+    readonly promotedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly surfaceId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly usageCount?: ActionParam.PrimitiveType<'integer'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
   }
@@ -117,7 +141,7 @@ export namespace promoteDesignSystemComponent {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Marks a DADS component as approved for use in the catalog surface.
+     * Promotes a design-system component for inclusion in catalog surfaces, incrementing its usage tracking.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: promoteDesignSystemComponent.Params,
@@ -132,29 +156,32 @@ export namespace promoteDesignSystemComponent {
 }
 
 /**
- * Marks a DADS component as approved for use in the catalog surface.
+ * Promotes a design-system component for inclusion in catalog surfaces, incrementing its usage tracking.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} componentId
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"string">} componentCategory
  * @param {ActionParam.PrimitiveType<"string">} componentName
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} isUsedInCatalog
- * @param {ActionParam.PrimitiveType<"timestamp">} [lastUpdated]
- * @param {ActionParam.PrimitiveType<"string">} libraryVersion
- * @param {ActionParam.PrimitiveType<"string">} [surfaceId]
+ * @param {ActionParam.PrimitiveType<"boolean">} isPromoted
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [promotedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
+ * @param {ActionParam.PrimitiveType<"integer">} [usageCount]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface promoteDesignSystemComponent extends ActionDefinition<promoteDesignSystemComponent.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'promoteDesignSystemComponent';
-    description: 'Marks a DADS component as approved for use in the catalog surface.';
+    description: 'Promotes a design-system component for inclusion in catalog surfaces, incrementing its usage tracking.';
     displayName: 'Promote Design System Component';
     modifiedEntities: {
       DesignSystemComponent: {
