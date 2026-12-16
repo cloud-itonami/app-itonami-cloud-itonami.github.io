@@ -2,115 +2,135 @@
 ; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
 ; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
 
-(ontology cloud.itonami.fleetcatalogregistry.ontology
+(ontology cloud.itonami.fleetcataloggovernance.ontology
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-cloud-itonami.github.io")
-  (:iri-base "https://itonami.cloud/ns/fleet-catalog-registry#")
+  (:iri-base "https://itonami.cloud/ns/fleet-catalog-governance#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
-  (class :fleet-catalog-registry/GovernedActorBusiness
+  (class :fleet-catalog-governance/RegistryEntry
     (:extends [:kotoba/Resource])
-    (:implements [:fleet-catalog-registry/DomainGovernedArtifact])
-    (:primary-key :fleet-catalog-registry/entityId)
-    (:required [:fleet-catalog-registry/entityId :fleet-catalog-registry/businessName :fleet-catalog-registry/status :fleet-catalog-registry/registryVersion :fleet-catalog-registry/lastSyncedAt :fleet-catalog-registry/surfaceId])
-    (:invariant "CatalogSurface.isDriftFree must be true whenever sourceRegistryHash matches the current registry state.")
-    (:meaning "Ensures the catalog surface never drifts from the machine-readable registry source of truth."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :fleet-catalog-governance/entityId)
+    (:required [:fleet-catalog-governance/entityId :fleet-catalog-governance/entryName :fleet-catalog-governance/catalogSurface :fleet-catalog-governance/registryVersion :fleet-catalog-governance/isPublished :fleet-catalog-governance/lastModified])
+    (:invariant "Every CatalogSurface.lastRegeneratedAt must be >= the max(RegistryEntry.lastModified) across all linked RegistryEntries.")
+    (:meaning "Invariant guardian ensuring the catalog never drifts from the kotoba-lang/industry registry."))
 
-  (class :fleet-catalog-registry/CatalogSurface
+  (class :fleet-catalog-governance/DesignSystemComponent
     (:extends [:kotoba/Resource])
-    (:implements [:fleet-catalog-registry/DomainGovernedArtifact])
-    (:primary-key :fleet-catalog-registry/surfaceId)
-    (:required [:fleet-catalog-registry/surfaceId :fleet-catalog-registry/generatedAt :fleet-catalog-registry/sourceRegistryHash :fleet-catalog-registry/isDriftFree :fleet-catalog-registry/designSystemVersion :fleet-catalog-registry/pipelineId :fleet-catalog-registry/harnessId])
-    (:invariant "GenerationPipeline.exitCode must equal 0 and VerificationHarness.passed must be true for any isDriftFree surface.")
-    (:meaning "Guarantees that all generated artifacts are reproducible and verifiable without a build step."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :fleet-catalog-governance/entityId)
+    (:required [:fleet-catalog-governance/entityId :fleet-catalog-governance/componentName :fleet-catalog-governance/componentCategory :fleet-catalog-governance/isPromoted :fleet-catalog-governance/promotedAt :fleet-catalog-governance/usageCount])
+    (:invariant "A GovernedActorBusiness with egressPermitted=false must not have any linked GenerationPipeline with triggerSource='ci' that initiates outbou")
+    (:meaning "Enforces ADR-2608130100 egress policy on governed actors."))
 
-  (class :fleet-catalog-registry/RegistryEntry
+  (class :fleet-catalog-governance/GenerationPipeline
     (:extends [:kotoba/Resource])
-    (:implements [:fleet-catalog-registry/DomainGovernedArtifact])
-    (:primary-key :fleet-catalog-registry/entryId)
-    (:required [:fleet-catalog-registry/entryId :fleet-catalog-registry/ednPath :fleet-catalog-registry/schemaVersion :fleet-catalog-registry/isValid :fleet-catalog-registry/registeredAt :fleet-catalog-registry/entityId])
-    (:invariant "DesignSystemComponent.libraryVersion must match the version declared in the pipeline's classpath configuration.")
-    (:meaning "Enforces that all kotoba-lang sibling repositories are present and version-compatible at generation time."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :fleet-catalog-governance/entityId)
+    (:required [:fleet-catalog-governance/entityId :fleet-catalog-governance/pipelineName :fleet-catalog-governance/triggerSource :fleet-catalog-governance/isSuccessful :fleet-catalog-governance/startedAt :fleet-catalog-governance/durationSeconds])
+    (:invariant "A GovernedActorBusiness with executionMode='VALIDATE_AND_EXECUTE' must have a non-empty validationDigest property.")
+    (:meaning "Binds validation digest to execution mode admission."))
 
-  (class :fleet-catalog-registry/GenerationPipeline
+  (class :fleet-catalog-governance/VerificationHarness
     (:extends [:kotoba/Resource])
-    (:implements [:fleet-catalog-registry/DomainGovernedArtifact])
-    (:primary-key :fleet-catalog-registry/pipelineId)
-    (:required [:fleet-catalog-registry/pipelineId :fleet-catalog-registry/triggerType :fleet-catalog-registry/startedAt :fleet-catalog-registry/completedAt :fleet-catalog-registry/exitCode])
-    (:invariant "Every GovernedActorBusiness linked to a CatalogSurface must have a corresponding RegistryEntry with isValid equal to true.")
-    (:meaning "Maintains referential integrity between rendered businesses and their registry entries."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :fleet-catalog-governance/entityId)
+    (:required [:fleet-catalog-governance/entityId :fleet-catalog-governance/harnessName :fleet-catalog-governance/checkCount :fleet-catalog-governance/failureCount :fleet-catalog-governance/isPassing :fleet-catalog-governance/lastRunAt])
+    (:invariant "A DesignSystemComponent with isPromoted=true must have a non-null promotedAt timestamp.")
+    (:meaning "Controls when design-system components become eligible for catalog inclusion."))
 
-  (class :fleet-catalog-registry/VerificationHarness
+  (class :fleet-catalog-governance/GovernedActorBusiness
     (:extends [:kotoba/Resource])
-    (:implements [:fleet-catalog-registry/DomainGovernedArtifact])
-    (:primary-key :fleet-catalog-registry/harnessId)
-    (:required [:fleet-catalog-registry/harnessId :fleet-catalog-registry/passed :fleet-catalog-registry/checkCount :fleet-catalog-registry/failureCount :fleet-catalog-registry/ranAt])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :fleet-catalog-governance/entityId)
+    (:required [:fleet-catalog-governance/entityId :fleet-catalog-governance/actorName :fleet-catalog-governance/registeredAt :fleet-catalog-governance/statusLabel])
+    (:invariant "A CatalogSurface with isActive=true must have at least one linked VerificationHarness with isPassing=true and lastRunAt >= CatalogSurface.la")
+    (:meaning "Ensures catalog surfaces are only served when verification passes."))
+
+  (class :fleet-catalog-governance/CatalogSurface
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :fleet-catalog-governance/entityId)
+    (:required [:fleet-catalog-governance/entityId :fleet-catalog-governance/surfaceUrl :fleet-catalog-governance/surfaceTitle :fleet-catalog-governance/isActive :fleet-catalog-governance/lastRegeneratedAt :fleet-catalog-governance/entryCount])
     (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "The headless test harness that validates catalog consistency against the registry."))
+    (:meaning "A rendered surface on the cloud-itonami.github.io Pages site that displays governed-actor businesses and design-system components."))
 
-  (class :fleet-catalog-registry/DesignSystemComponent
-    (:extends [:kotoba/Resource])
-    (:implements [:fleet-catalog-registry/DomainGovernedArtifact])
-    (:primary-key :fleet-catalog-registry/componentId)
-    (:required [:fleet-catalog-registry/componentId :fleet-catalog-registry/componentName :fleet-catalog-registry/isUsedInCatalog :fleet-catalog-registry/libraryVersion :fleet-catalog-registry/lastUpdated :fleet-catalog-registry/surfaceId])
-    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "A reusable UI component from the DADS (Digital Agency Design System) library."))
+  (relation :fleet-catalog-governance/registryEntryContainsGovernedActor
+    (:from :fleet-catalog-governance/RegistryEntry)
+    (:to :fleet-catalog-governance/GovernedActorBusiness)
+    (:foreign-key :fleet-catalog-governance/entityId))
 
-  (relation :fleet-catalog-registry/businessHasRegistryEntry
-    (:from :fleet-catalog-registry/GovernedActorBusiness)
-    (:to :fleet-catalog-registry/RegistryEntry)
-    (:foreign-key :fleet-catalog-registry/entityId))
+  (relation :fleet-catalog-governance/designSystemComponentUsedBySurface
+    (:from :fleet-catalog-governance/DesignSystemComponent)
+    (:to :fleet-catalog-governance/CatalogSurface)
+    (:foreign-key :fleet-catalog-governance/entityId))
 
-  (relation :fleet-catalog-registry/catalogSurfaceRendersBusiness
-    (:from :fleet-catalog-registry/CatalogSurface)
-    (:to :fleet-catalog-registry/GovernedActorBusiness)
-    (:foreign-key :fleet-catalog-registry/surfaceId))
+  (relation :fleet-catalog-governance/generationPipelineProducesSurface
+    (:from :fleet-catalog-governance/GenerationPipeline)
+    (:to :fleet-catalog-governance/CatalogSurface)
+    (:foreign-key :fleet-catalog-governance/entityId))
 
-  (relation :fleet-catalog-registry/generationPipelineProducesSurface
-    (:from :fleet-catalog-registry/GenerationPipeline)
-    (:to :fleet-catalog-registry/CatalogSurface)
-    (:foreign-key :fleet-catalog-registry/pipelineId))
+  (relation :fleet-catalog-governance/verificationHarnessValidatesSurface
+    (:from :fleet-catalog-governance/VerificationHarness)
+    (:to :fleet-catalog-governance/CatalogSurface)
+    (:foreign-key :fleet-catalog-governance/entityId))
 
-  (relation :fleet-catalog-registry/verificationHarnessChecksSurface
-    (:from :fleet-catalog-registry/VerificationHarness)
-    (:to :fleet-catalog-registry/CatalogSurface)
-    (:foreign-key :fleet-catalog-registry/harnessId))
+  (relation :fleet-catalog-governance/registryEntryReferencesComponent
+    (:from :fleet-catalog-governance/RegistryEntry)
+    (:to :fleet-catalog-governance/DesignSystemComponent)
+    (:foreign-key :fleet-catalog-governance/entityId))
 
-  (relation :fleet-catalog-registry/catalogSurfaceUsesComponent
-    (:from :fleet-catalog-registry/CatalogSurface)
-    (:to :fleet-catalog-registry/DesignSystemComponent)
-    (:foreign-key :fleet-catalog-registry/surfaceId))
+  (cross-relation :fleet-catalog-governance/fleetCatalogGovernanceToRepositoryAnchor
+    (:from :fleet-catalog-governance/RegistryEntry)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :fleet-catalog-governance/repositoryAnchorId))
 
-  (action :fleet-catalog-registry/register-governed-actor
-    (:target :fleet-catalog-registry/GovernedActorBusiness)
+  (cross-relation :fleet-catalog-governance/fleetCatalogGovernanceToCanonicalParent
+    (:from :fleet-catalog-governance/RegistryEntry)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :fleet-catalog-governance/canonicalTargetId))
+
+  (action :fleet-catalog-governance/deprecate-registry-entry
+    (:target :fleet-catalog-governance/RegistryEntry)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Adds a new governed-actor business entry to the fleet registry."))
+    (:meaning "Marks a registry entry as no longer published, removing it from the catalog surface while preserving historical references."))
 
-  (action :fleet-catalog-registry/regenerate-catalog-surface
-    (:target :fleet-catalog-registry/CatalogSurface)
+  (action :fleet-catalog-governance/promote-design-system-component
+    (:target :fleet-catalog-governance/DesignSystemComponent)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Triggers a full regeneration of the static catalog HTML from current registry data."))
+    (:meaning "Promotes a design-system component for inclusion in catalog surfaces, incrementing its usage tracking."))
 
-  (action :fleet-catalog-registry/run-verification-harness
-    (:target :fleet-catalog-registry/VerificationHarness)
+  (action :fleet-catalog-governance/regenerate-catalog-surface
+    (:target :fleet-catalog-governance/CatalogSurface)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Executes the headless verification to confirm catalog-registry consistency."))
+    (:meaning "Triggers a full regeneration of the catalog surface from the current registry state via the nbb pipeline."))
 
-  (action :fleet-catalog-registry/deprecate-registry-entry
-    (:target :fleet-catalog-registry/RegistryEntry)
+  (action :fleet-catalog-governance/register-governed-actor
+    (:target :fleet-catalog-governance/GovernedActorBusiness)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Marks a registry entry as deprecated without removing it from the source of truth."))
+    (:meaning "Registers a new governed-actor business in the fleet with execution mode and egress posture configuration."))
 
-  (action :fleet-catalog-registry/promote-design-system-component
-    (:target :fleet-catalog-registry/DesignSystemComponent)
+  (action :fleet-catalog-governance/run-verification-harness
+    (:target :fleet-catalog-governance/VerificationHarness)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Marks a DADS component as approved for use in the catalog surface."))
+    (:meaning "Executes the headless verification harness to validate catalog consistency against the registry source of truth."))
 
 )

@@ -1,10 +1,9 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { GovernedActorBusiness } from './GovernedActorBusiness.js';
+import type { DesignSystemComponent } from './DesignSystemComponent.js';
 import type { GenerationPipeline } from './GenerationPipeline.js';
 import type { VerificationHarness } from './VerificationHarness.js';
-import type { DesignSystemComponent } from './DesignSystemComponent.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -20,28 +19,35 @@ import type {
 
 export namespace CatalogSurface {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'designSystemVersion'
     | 'egressPermitted'
+    | 'entityId'
+    | 'entryCount'
     | 'executionMode'
-    | 'generatedAt'
     | 'governanceStatus'
-    | 'harnessId'
-    | 'isDriftFree'
-    | 'pipelineId'
-    | 'sourceRegistryHash'
-    | 'surfaceId'
+    | 'isActive'
+    | 'lastRegeneratedAt'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'surfaceTitle'
+    | 'surfaceUrl'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly harnessRecord: $SingleLinkAccessor<VerificationHarness>;
-    readonly pipelineRecord: $SingleLinkAccessor<GenerationPipeline>;
-    readonly renderedBusinesses: GovernedActorBusiness.ObjectSet;
-    readonly usedComponents: DesignSystemComponent.ObjectSet;
+    readonly designSystemComponents: $SingleLinkAccessor<DesignSystemComponent>;
+    readonly generationPipelines: $SingleLinkAccessor<GenerationPipeline>;
+    readonly verificationHarnesses: $SingleLinkAccessor<VerificationHarness>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -51,15 +57,21 @@ export namespace CatalogSurface {
     /**
      *   property status: active
      *
-     *   display name: 'DesignSystemVersion'
-     */
-    readonly designSystemVersion: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
+    /**
+     *   property status: active
+     *
+     *   display name: 'EntryCount'
+     */
+    readonly entryCount: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -69,45 +81,45 @@ export namespace CatalogSurface {
     /**
      *   property status: active
      *
-     *   display name: 'GeneratedAt'
-     */
-    readonly generatedAt: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'HarnessId'
+     *   display name: 'IsActive'
      */
-    readonly harnessId: $PropType['string'] | undefined;
+    readonly isActive: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IsDriftFree'
+     *   display name: 'LastRegeneratedAt'
      */
-    readonly isDriftFree: $PropType['boolean'] | undefined;
+    readonly lastRegeneratedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PipelineId'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly pipelineId: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SourceRegistryHash'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly sourceRegistryHash: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SurfaceId'
+     *   display name: 'SurfaceTitle'
      */
-    readonly surfaceId: $PropType['string'];
+    readonly surfaceTitle: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SurfaceUrl'
+     */
+    readonly surfaceUrl: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -141,16 +153,16 @@ export interface CatalogSurface extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'CatalogSurface';
-  primaryKeyApiName: 'surfaceId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: CatalogSurface.ObjectSet;
     props: CatalogSurface.Props;
     linksType: CatalogSurface.Links;
     strictProps: CatalogSurface.StrictProps;
-    requiredProps: 'surfaceId';
+    requiredProps: 'entityId';
     apiName: 'CatalogSurface';
-    description: 'The generated static HTML page that renders the fleet catalog from registry data.';
+    description: 'A rendered surface on the cloud-itonami.github.io Pages site that displays governed-actor businesses and design-system components.';
     displayName: 'Catalog Surface';
     icon: {
       type: 'blueprint';
@@ -159,21 +171,26 @@ export interface CatalogSurface extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      harnessRecord: $ObjectMetadata.Link<VerificationHarness, false>;
-      pipelineRecord: $ObjectMetadata.Link<GenerationPipeline, false>;
-      renderedBusinesses: $ObjectMetadata.Link<GovernedActorBusiness, true>;
-      usedComponents: $ObjectMetadata.Link<DesignSystemComponent, true>;
+      designSystemComponents: $ObjectMetadata.Link<DesignSystemComponent, false>;
+      generationPipelines: $ObjectMetadata.Link<GenerationPipeline, false>;
+      verificationHarnesses: $ObjectMetadata.Link<VerificationHarness, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'surfaceId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -183,15 +200,21 @@ export interface CatalogSurface extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'DesignSystemVersion'
-       */
-      designSystemVersion: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EntryCount'
+       */
+      entryCount: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -201,45 +224,45 @@ export interface CatalogSurface extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'GeneratedAt'
-       */
-      generatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'HarnessId'
+       *   display name: 'IsActive'
        */
-      harnessId: $PropertyDef<'string', 'nullable', 'single'>;
+      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsDriftFree'
+       *   display name: 'LastRegeneratedAt'
        */
-      isDriftFree: $PropertyDef<'boolean', 'nullable', 'single'>;
+      lastRegeneratedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PipelineId'
+       *   display name: 'OntologyVerificationState'
        */
-      pipelineId: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SourceRegistryHash'
+       *   display name: 'RepositoryAnchorId'
        */
-      sourceRegistryHash: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SurfaceId'
+       *   display name: 'SurfaceTitle'
        */
-      surfaceId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      surfaceTitle: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SurfaceUrl'
+       */
+      surfaceUrl: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -255,7 +278,7 @@ export interface CatalogSurface extends $ObjectTypeDefinition {
     };
     rid: 'ri.CatalogSurface';
     status: 'ACTIVE';
-    titleProperty: 'surfaceId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -265,7 +288,7 @@ export const CatalogSurface = {
   type: 'object',
   apiName: 'CatalogSurface',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'surfaceId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.CatalogSurface',

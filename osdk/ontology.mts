@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,169 +34,118 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-cloud-itonami.github.io under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
-
-export const objGovernedActorBusiness = defineObject({
-  apiName: "GovernedActorBusiness",
-  displayName: "Governed Actor Business",
-  pluralDisplayName: "Governed Actor Businesses",
-  description: "A single implemented business entity registered in the fleet's source-of-truth registry.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    businessName: str(),
-    status: str(),
-    registryVersion: int(),
-    lastSyncedAt: ts(),
-    surfaceId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objCatalogSurface = defineObject({
-  apiName: "CatalogSurface",
-  displayName: "Catalog Surface",
-  pluralDisplayName: "Catalog Surfaces",
-  description: "The generated static HTML page that renders the fleet catalog from registry data.",
-  primaryKeyPropertyApiName: "surfaceId",
-  titlePropertyApiName: "surfaceId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    surfaceId: str(),
-    generatedAt: ts(),
-    sourceRegistryHash: str(),
-    isDriftFree: bool(),
-    designSystemVersion: str(),
-    pipelineId: str(),
-    harnessId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
 
 export const objRegistryEntry = defineObject({
   apiName: "RegistryEntry",
   displayName: "Registry Entry",
   pluralDisplayName: "Registry Entrys",
-  description: "A single record within the kotoba-lang/industry registry EDN source file.",
-  primaryKeyPropertyApiName: "entryId",
-  titlePropertyApiName: "entryId",
+  description: "A machine-readable record in the kotoba-lang/industry fleet registry representing a governed-actor business or product surface.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    entryId: str(),
-    ednPath: str(),
-    schemaVersion: int(),
-    isValid: bool(),
-    registeredAt: ts(),
     entityId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objGenerationPipeline = defineObject({
-  apiName: "GenerationPipeline",
-  displayName: "Generation Pipeline",
-  pluralDisplayName: "Generation Pipelines",
-  description: "The nbb-based pipeline that transforms registry data into the static catalog HTML.",
-  primaryKeyPropertyApiName: "pipelineId",
-  titlePropertyApiName: "pipelineId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    pipelineId: str(),
-    triggerType: str(),
-    startedAt: ts(),
-    completedAt: ts(),
-    exitCode: int(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objVerificationHarness = defineObject({
-  apiName: "VerificationHarness",
-  displayName: "Verification Harness",
-  pluralDisplayName: "Verification Harnesses",
-  description: "The headless test harness that validates catalog consistency against the registry.",
-  primaryKeyPropertyApiName: "harnessId",
-  titlePropertyApiName: "harnessId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    harnessId: str(),
-    passed: bool(),
-    checkCount: int(),
-    failureCount: int(),
-    ranAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    entryName: str(),
+    catalogSurface: str(),
+    registryVersion: str(),
+    isPublished: bool(),
+    lastModified: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -203,29 +155,147 @@ export const objDesignSystemComponent = defineObject({
   apiName: "DesignSystemComponent",
   displayName: "Design System Component",
   pluralDisplayName: "Design System Components",
-  description: "A reusable UI component from the DADS (Digital Agency Design System) library.",
-  primaryKeyPropertyApiName: "componentId",
-  titlePropertyApiName: "componentId",
+  description: "A reusable UI component from the jp-go-digital-design-system library that can be promoted into the catalog surface.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    componentId: str(),
+    entityId: str(),
     componentName: str(),
-    isUsedInCatalog: bool(),
-    libraryVersion: str(),
-    lastUpdated: ts(),
-    surfaceId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    componentCategory: str(),
+    isPromoted: bool(),
+    promotedAt: ts(),
+    usageCount: int(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkBusinessHasRegistryEntry = defineLink({
-  apiName: "businessHasRegistryEntry",
+export const objGenerationPipeline = defineObject({
+  apiName: "GenerationPipeline",
+  displayName: "Generation Pipeline",
+  pluralDisplayName: "Generation Pipelines",
+  description: "The nbb/scittle pipeline that regenerates index.html from the registry source of truth.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    pipelineName: str(),
+    triggerSource: str(),
+    isSuccessful: bool(),
+    startedAt: ts(),
+    durationSeconds: dbl(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objVerificationHarness = defineObject({
+  apiName: "VerificationHarness",
+  displayName: "Verification Harness",
+  pluralDisplayName: "Verification Harnesses",
+  description: "A headless harness (web/verify_catalog.cljk) that validates catalog consistency against the registry.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    harnessName: str(),
+    checkCount: int(),
+    failureCount: int(),
+    isPassing: bool(),
+    lastRunAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objGovernedActorBusiness = defineObject({
+  apiName: "GovernedActorBusiness",
+  displayName: "Governed Actor Business",
+  pluralDisplayName: "Governed Actor Businesses",
+  description: "A governed-actor business entity registered in the fleet, representing an autonomous or semi-autonomous operational unit.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    actorName: str(),
+    registeredAt: ts(),
+    statusLabel: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objCatalogSurface = defineObject({
+  apiName: "CatalogSurface",
+  displayName: "Catalog Surface",
+  pluralDisplayName: "Catalog Surfaces",
+  description: "A rendered surface on the cloud-itonami.github.io Pages site that displays governed-actor businesses and design-system components.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    surfaceUrl: str(),
+    surfaceTitle: str(),
+    isActive: bool(),
+    lastRegeneratedAt: ts(),
+    entryCount: int(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const linkRegistryEntryContainsGovernedActor = defineLink({
+  apiName: "registryEntryContainsGovernedActor",
   one: {
+    object: objRegistryEntry,
+    metadata: {
+      apiName: "governedActors",
+      displayName: "governedActors",
+      pluralDisplayName: "governedActors",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
     object: objGovernedActorBusiness,
     metadata: {
       apiName: "registryEntries",
@@ -234,39 +304,30 @@ export const linkBusinessHasRegistryEntry = defineLink({
       visibility: "NORMAL",
     },
   },
-  toMany: {
-    object: objRegistryEntry,
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkDesignSystemComponentUsedBySurface = defineLink({
+  apiName: "designSystemComponentUsedBySurface",
+  one: {
+    object: objDesignSystemComponent,
     metadata: {
-      apiName: "businessRecord",
-      displayName: "businessRecord",
-      pluralDisplayName: "businessRecord",
+      apiName: "catalogSurfaces",
+      displayName: "catalogSurfaces",
+      pluralDisplayName: "catalogSurfaces",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objCatalogSurface,
+    metadata: {
+      apiName: "designSystemComponents",
+      displayName: "designSystemComponents",
+      pluralDisplayName: "designSystemComponents",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
-});
-
-export const linkCatalogSurfaceRendersBusiness = defineLink({
-  apiName: "catalogSurfaceRendersBusiness",
-  one: {
-    object: objCatalogSurface,
-    metadata: {
-      apiName: "renderedBusinesses",
-      displayName: "renderedBusinesses",
-      pluralDisplayName: "renderedBusinesses",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objGovernedActorBusiness,
-    metadata: {
-      apiName: "surfaceRecord",
-      displayName: "surfaceRecord",
-      pluralDisplayName: "surfaceRecord",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "surfaceId",
 });
 
 export const linkGenerationPipelineProducesSurface = defineLink({
@@ -274,138 +335,127 @@ export const linkGenerationPipelineProducesSurface = defineLink({
   one: {
     object: objGenerationPipeline,
     metadata: {
-      apiName: "producedSurfaces",
-      displayName: "producedSurfaces",
-      pluralDisplayName: "producedSurfaces",
+      apiName: "catalogSurfaces",
+      displayName: "catalogSurfaces",
+      pluralDisplayName: "catalogSurfaces",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objCatalogSurface,
     metadata: {
-      apiName: "pipelineRecord",
-      displayName: "pipelineRecord",
-      pluralDisplayName: "pipelineRecord",
+      apiName: "generationPipelines",
+      displayName: "generationPipelines",
+      pluralDisplayName: "generationPipelines",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "pipelineId",
+  manyForeignKeyProperty: "entityId",
 });
 
-export const linkVerificationHarnessChecksSurface = defineLink({
-  apiName: "verificationHarnessChecksSurface",
+export const linkVerificationHarnessValidatesSurface = defineLink({
+  apiName: "verificationHarnessValidatesSurface",
   one: {
     object: objVerificationHarness,
     metadata: {
-      apiName: "checkedSurfaces",
-      displayName: "checkedSurfaces",
-      pluralDisplayName: "checkedSurfaces",
+      apiName: "catalogSurfaces",
+      displayName: "catalogSurfaces",
+      pluralDisplayName: "catalogSurfaces",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objCatalogSurface,
     metadata: {
-      apiName: "harnessRecord",
-      displayName: "harnessRecord",
-      pluralDisplayName: "harnessRecord",
+      apiName: "verificationHarnesses",
+      displayName: "verificationHarnesses",
+      pluralDisplayName: "verificationHarnesses",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "harnessId",
+  manyForeignKeyProperty: "entityId",
 });
 
-export const linkCatalogSurfaceUsesComponent = defineLink({
-  apiName: "catalogSurfaceUsesComponent",
+export const linkRegistryEntryReferencesComponent = defineLink({
+  apiName: "registryEntryReferencesComponent",
   one: {
-    object: objCatalogSurface,
+    object: objRegistryEntry,
     metadata: {
-      apiName: "usedComponents",
-      displayName: "usedComponents",
-      pluralDisplayName: "usedComponents",
+      apiName: "designSystemComponents",
+      displayName: "designSystemComponents",
+      pluralDisplayName: "designSystemComponents",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objDesignSystemComponent,
     metadata: {
-      apiName: "surfaceRecord",
-      displayName: "surfaceRecord",
-      pluralDisplayName: "surfaceRecord",
+      apiName: "registryEntries",
+      displayName: "registryEntries",
+      pluralDisplayName: "registryEntries",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "surfaceId",
+  manyForeignKeyProperty: "entityId",
 });
 
-export const actionRegisterGovernedActor = defineCreateObjectAction({
-  objectType: objGovernedActorBusiness,
-  apiName: "register-governed-actor",
-  displayName: "Register Governed Actor",
-  description: "Adds a new governed-actor business entry to the fleet registry.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    businessName: reqStr(),
-    status: reqStr(),
-    registryVersion: reqInt(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "fleetCatalogGovernanceToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "fleetCatalogGovernanceGovernedRecords",
+      displayName: "fleetCatalogGovernanceGovernedRecords",
+      pluralDisplayName: "fleetCatalogGovernanceGovernedRecords",
+      visibility: "NORMAL",
+    },
   },
+  toMany: {
+    object: objRegistryEntry,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
 });
 
-export const actionRegenerateCatalogSurface = defineCreateObjectAction({
-  objectType: objCatalogSurface,
-  apiName: "regenerate-catalog-surface",
-  displayName: "Regenerate Catalog Surface",
-  description: "Triggers a full regeneration of the static catalog HTML from current registry data.",
-  status: "active",
-  parameterConfiguration: {
-    surfaceId: reqStr(),
-    generatedAt: reqTs(),
-    sourceRegistryHash: reqStr(),
-    isDriftFree: reqBool(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
+export const linkToCanonicalParent = defineLink({
+  apiName: "fleetCatalogGovernanceToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "fleetCatalogGovernanceDomainItems",
+      displayName: "fleetCatalogGovernanceDomainItems",
+      pluralDisplayName: "fleetCatalogGovernanceDomainItems",
+      visibility: "NORMAL",
+    },
   },
-});
-
-export const actionRunVerificationHarness = defineCreateObjectAction({
-  objectType: objVerificationHarness,
-  apiName: "run-verification-harness",
-  displayName: "Run Verification Harness",
-  description: "Executes the headless verification to confirm catalog-registry consistency.",
-  status: "active",
-  parameterConfiguration: {
-    harnessId: reqStr(),
-    passed: reqBool(),
-    checkCount: reqInt(),
-    failureCount: reqInt(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
+  toMany: {
+    object: objRegistryEntry,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
   },
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
 export const actionDeprecateRegistryEntry = defineCreateObjectAction({
   objectType: objRegistryEntry,
   apiName: "deprecate-registry-entry",
   displayName: "Deprecate Registry Entry",
-  description: "Marks a registry entry as deprecated without removing it from the source of truth.",
+  description: "Marks a registry entry as no longer published, removing it from the catalog surface while preserving historical references.",
   status: "active",
   parameterConfiguration: {
-    entryId: reqStr(),
-    ednPath: reqStr(),
-    schemaVersion: reqInt(),
-    isValid: reqBool(),
+    entityId: reqStr(),
+    entryName: reqStr(),
+    catalogSurface: reqStr(),
+    registryVersion: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -418,13 +468,70 @@ export const actionPromoteDesignSystemComponent = defineCreateObjectAction({
   objectType: objDesignSystemComponent,
   apiName: "promote-design-system-component",
   displayName: "Promote Design System Component",
-  description: "Marks a DADS component as approved for use in the catalog surface.",
+  description: "Promotes a design-system component for inclusion in catalog surfaces, incrementing its usage tracking.",
   status: "active",
   parameterConfiguration: {
-    componentId: reqStr(),
+    entityId: reqStr(),
     componentName: reqStr(),
-    isUsedInCatalog: reqBool(),
-    libraryVersion: reqStr(),
+    componentCategory: reqStr(),
+    isPromoted: reqBool(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionRegenerateCatalogSurface = defineCreateObjectAction({
+  objectType: objCatalogSurface,
+  apiName: "regenerate-catalog-surface",
+  displayName: "Regenerate Catalog Surface",
+  description: "Triggers a full regeneration of the catalog surface from the current registry state via the nbb pipeline.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    surfaceUrl: reqStr(),
+    surfaceTitle: reqStr(),
+    isActive: reqBool(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionRegisterGovernedActor = defineCreateObjectAction({
+  objectType: objGovernedActorBusiness,
+  apiName: "register-governed-actor",
+  displayName: "Register Governed Actor",
+  description: "Registers a new governed-actor business in the fleet with execution mode and egress posture configuration.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    actorName: reqStr(),
+    registeredAt: reqTs(),
+    statusLabel: reqStr(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionRunVerificationHarness = defineCreateObjectAction({
+  objectType: objVerificationHarness,
+  apiName: "run-verification-harness",
+  displayName: "Run Verification Harness",
+  description: "Executes the headless verification harness to validate catalog consistency against the registry source of truth.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    harnessName: reqStr(),
+    checkCount: reqInt(),
+    failureCount: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

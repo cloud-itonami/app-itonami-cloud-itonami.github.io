@@ -17,23 +17,33 @@ import type {
 
 export namespace VerificationHarness {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'checkCount'
     | 'createdAt'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
     | 'failureCount'
     | 'governanceStatus'
-    | 'harnessId'
-    | 'passed'
-    | 'ranAt'
+    | 'harnessName'
+    | 'isPassing'
+    | 'lastRunAt'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly checkedSurfaces: CatalogSurface.ObjectSet;
+    readonly catalogSurfaces: CatalogSurface.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -55,6 +65,12 @@ export namespace VerificationHarness {
     /**
      *   property status: active
      *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
+    /**
+     *   property status: active
+     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -73,21 +89,33 @@ export namespace VerificationHarness {
     /**
      *   property status: active
      *
-     *   display name: 'HarnessId'
+     *   display name: 'HarnessName'
      */
-    readonly harnessId: $PropType['string'];
+    readonly harnessName: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'Passed'
+     *   display name: 'IsPassing'
      */
-    readonly passed: $PropType['boolean'] | undefined;
+    readonly isPassing: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RanAt'
+     *   display name: 'LastRunAt'
      */
-    readonly ranAt: $PropType['timestamp'] | undefined;
+    readonly lastRunAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -121,16 +149,16 @@ export interface VerificationHarness extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'VerificationHarness';
-  primaryKeyApiName: 'harnessId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: VerificationHarness.ObjectSet;
     props: VerificationHarness.Props;
     linksType: VerificationHarness.Links;
     strictProps: VerificationHarness.StrictProps;
-    requiredProps: 'harnessId';
+    requiredProps: 'entityId';
     apiName: 'VerificationHarness';
-    description: 'The headless test harness that validates catalog consistency against the registry.';
+    description: 'A headless harness (web/verify_catalog.cljk) that validates catalog consistency against the registry.';
     displayName: 'Verification Harness';
     icon: {
       type: 'blueprint';
@@ -139,18 +167,24 @@ export interface VerificationHarness extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      checkedSurfaces: $ObjectMetadata.Link<CatalogSurface, true>;
+      catalogSurfaces: $ObjectMetadata.Link<CatalogSurface, true>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'harnessId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -172,6 +206,12 @@ export interface VerificationHarness extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -190,21 +230,33 @@ export interface VerificationHarness extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'HarnessId'
+       *   display name: 'HarnessName'
        */
-      harnessId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      harnessName: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Passed'
+       *   display name: 'IsPassing'
        */
-      passed: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isPassing: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RanAt'
+       *   display name: 'LastRunAt'
        */
-      ranAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      lastRunAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -220,7 +272,7 @@ export interface VerificationHarness extends $ObjectTypeDefinition {
     };
     rid: 'ri.VerificationHarness';
     status: 'ACTIVE';
-    titleProperty: 'harnessId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -230,7 +282,7 @@ export const VerificationHarness = {
   type: 'object',
   apiName: 'VerificationHarness',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'harnessId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.VerificationHarness',

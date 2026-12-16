@@ -17,29 +17,33 @@ import type {
 
 export namespace GenerationPipeline {
   export type PropertyKeys =
-    | 'completedAt'
+    | 'canonicalTargetId'
     | 'createdAt'
+    | 'durationSeconds'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
-    | 'exitCode'
     | 'governanceStatus'
-    | 'pipelineId'
+    | 'isSuccessful'
+    | 'ontologyVerificationState'
+    | 'pipelineName'
+    | 'repositoryAnchorId'
     | 'startedAt'
-    | 'triggerType'
+    | 'triggerSource'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly producedSurfaces: CatalogSurface.ObjectSet;
+    readonly catalogSurfaces: CatalogSurface.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CompletedAt'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly completedAt: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -49,9 +53,21 @@ export namespace GenerationPipeline {
     /**
      *   property status: active
      *
+     *   display name: 'DurationSeconds'
+     */
+    readonly durationSeconds: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -61,21 +77,33 @@ export namespace GenerationPipeline {
     /**
      *   property status: active
      *
-     *   display name: 'ExitCode'
-     */
-    readonly exitCode: $PropType['integer'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PipelineId'
+     *   display name: 'IsSuccessful'
      */
-    readonly pipelineId: $PropType['string'];
+    readonly isSuccessful: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'PipelineName'
+     */
+    readonly pipelineName: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -85,9 +113,9 @@ export namespace GenerationPipeline {
     /**
      *   property status: active
      *
-     *   display name: 'TriggerType'
+     *   display name: 'TriggerSource'
      */
-    readonly triggerType: $PropType['string'] | undefined;
+    readonly triggerSource: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -121,16 +149,16 @@ export interface GenerationPipeline extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'GenerationPipeline';
-  primaryKeyApiName: 'pipelineId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: GenerationPipeline.ObjectSet;
     props: GenerationPipeline.Props;
     linksType: GenerationPipeline.Links;
     strictProps: GenerationPipeline.StrictProps;
-    requiredProps: 'pipelineId';
+    requiredProps: 'entityId';
     apiName: 'GenerationPipeline';
-    description: 'The nbb-based pipeline that transforms registry data into the static catalog HTML.';
+    description: 'The nbb/scittle pipeline that regenerates index.html from the registry source of truth.';
     displayName: 'Generation Pipeline';
     icon: {
       type: 'blueprint';
@@ -139,24 +167,24 @@ export interface GenerationPipeline extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      producedSurfaces: $ObjectMetadata.Link<CatalogSurface, true>;
+      catalogSurfaces: $ObjectMetadata.Link<CatalogSurface, true>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'pipelineId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'CompletedAt'
+       *   display name: 'CanonicalTargetId'
        */
-      completedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -166,9 +194,21 @@ export interface GenerationPipeline extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'DurationSeconds'
+       */
+      durationSeconds: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -178,21 +218,33 @@ export interface GenerationPipeline extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ExitCode'
-       */
-      exitCode: $PropertyDef<'integer', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PipelineId'
+       *   display name: 'IsSuccessful'
        */
-      pipelineId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      isSuccessful: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'PipelineName'
+       */
+      pipelineName: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -202,9 +254,9 @@ export interface GenerationPipeline extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'TriggerType'
+       *   display name: 'TriggerSource'
        */
-      triggerType: $PropertyDef<'string', 'nullable', 'single'>;
+      triggerSource: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -220,7 +272,7 @@ export interface GenerationPipeline extends $ObjectTypeDefinition {
     };
     rid: 'ri.GenerationPipeline';
     status: 'ACTIVE';
-    titleProperty: 'pipelineId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -230,7 +282,7 @@ export const GenerationPipeline = {
   type: 'object',
   apiName: 'GenerationPipeline',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'pipelineId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.GenerationPipeline',

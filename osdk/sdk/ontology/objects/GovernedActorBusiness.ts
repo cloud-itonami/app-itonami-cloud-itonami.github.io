@@ -2,7 +2,6 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { RegistryEntry } from './RegistryEntry.js';
-import type { CatalogSurface } from './CatalogSurface.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,31 +17,37 @@ import type {
 
 export namespace GovernedActorBusiness {
   export type PropertyKeys =
-    | 'businessName'
+    | 'actorName'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'lastSyncedAt'
-    | 'registryVersion'
-    | 'status'
-    | 'surfaceId'
+    | 'ontologyVerificationState'
+    | 'registeredAt'
+    | 'repositoryAnchorId'
+    | 'statusLabel'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly registryEntries: RegistryEntry.ObjectSet;
-    readonly surfaceRecord: $SingleLinkAccessor<CatalogSurface>;
+    readonly registryEntries: $SingleLinkAccessor<RegistryEntry>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'BusinessName'
+     *   display name: 'ActorName'
      */
-    readonly businessName: $PropType['string'] | undefined;
+    readonly actorName: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -76,27 +81,27 @@ export namespace GovernedActorBusiness {
     /**
      *   property status: active
      *
-     *   display name: 'LastSyncedAt'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly lastSyncedAt: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RegistryVersion'
+     *   display name: 'RegisteredAt'
      */
-    readonly registryVersion: $PropType['integer'] | undefined;
+    readonly registeredAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'Status'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly status: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SurfaceId'
+     *   display name: 'StatusLabel'
      */
-    readonly surfaceId: $PropType['string'] | undefined;
+    readonly statusLabel: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -139,7 +144,7 @@ export interface GovernedActorBusiness extends $ObjectTypeDefinition {
     strictProps: GovernedActorBusiness.StrictProps;
     requiredProps: 'entityId';
     apiName: 'GovernedActorBusiness';
-    description: "A single implemented business entity registered in the fleet's source-of-truth registry.";
+    description: 'A governed-actor business entity registered in the fleet, representing an autonomous or semi-autonomous operational unit.';
     displayName: 'Governed Actor Business';
     icon: {
       type: 'blueprint';
@@ -148,14 +153,13 @@ export interface GovernedActorBusiness extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      registryEntries: $ObjectMetadata.Link<RegistryEntry, true>;
-      surfaceRecord: $ObjectMetadata.Link<CatalogSurface, false>;
+      registryEntries: $ObjectMetadata.Link<RegistryEntry, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -164,9 +168,15 @@ export interface GovernedActorBusiness extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'BusinessName'
+       *   display name: 'ActorName'
        */
-      businessName: $PropertyDef<'string', 'nullable', 'single'>;
+      actorName: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -200,27 +210,27 @@ export interface GovernedActorBusiness extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'LastSyncedAt'
+       *   display name: 'OntologyVerificationState'
        */
-      lastSyncedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RegistryVersion'
+       *   display name: 'RegisteredAt'
        */
-      registryVersion: $PropertyDef<'integer', 'nullable', 'single'>;
+      registeredAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Status'
+       *   display name: 'RepositoryAnchorId'
        */
-      status: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SurfaceId'
+       *   display name: 'StatusLabel'
        */
-      surfaceId: $PropertyDef<'string', 'nullable', 'single'>;
+      statusLabel: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

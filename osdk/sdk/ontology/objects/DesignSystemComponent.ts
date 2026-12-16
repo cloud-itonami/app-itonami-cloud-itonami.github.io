@@ -2,6 +2,7 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { CatalogSurface } from './CatalogSurface.js';
+import type { RegistryEntry } from './RegistryEntry.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,30 +18,40 @@ import type {
 
 export namespace DesignSystemComponent {
   export type PropertyKeys =
-    | 'componentId'
+    | 'canonicalTargetId'
+    | 'componentCategory'
     | 'componentName'
     | 'createdAt'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isUsedInCatalog'
-    | 'lastUpdated'
-    | 'libraryVersion'
-    | 'surfaceId'
+    | 'isPromoted'
+    | 'ontologyVerificationState'
+    | 'promotedAt'
+    | 'repositoryAnchorId'
     | 'updatedAt'
+    | 'usageCount'
     | 'validationDigest';
 
   export interface Links {
-    readonly surfaceRecord: $SingleLinkAccessor<CatalogSurface>;
+    readonly catalogSurfaces: CatalogSurface.ObjectSet;
+    readonly registryEntries: $SingleLinkAccessor<RegistryEntry>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ComponentId'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly componentId: $PropType['string'];
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ComponentCategory'
+     */
+    readonly componentCategory: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -62,6 +73,12 @@ export namespace DesignSystemComponent {
     /**
      *   property status: active
      *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
+    /**
+     *   property status: active
+     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -74,33 +91,39 @@ export namespace DesignSystemComponent {
     /**
      *   property status: active
      *
-     *   display name: 'IsUsedInCatalog'
+     *   display name: 'IsPromoted'
      */
-    readonly isUsedInCatalog: $PropType['boolean'] | undefined;
+    readonly isPromoted: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastUpdated'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly lastUpdated: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LibraryVersion'
+     *   display name: 'PromotedAt'
      */
-    readonly libraryVersion: $PropType['string'] | undefined;
+    readonly promotedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SurfaceId'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly surfaceId: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'UpdatedAt'
      */
     readonly updatedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'UsageCount'
+     */
+    readonly usageCount: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -128,16 +151,16 @@ export interface DesignSystemComponent extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'DesignSystemComponent';
-  primaryKeyApiName: 'componentId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: DesignSystemComponent.ObjectSet;
     props: DesignSystemComponent.Props;
     linksType: DesignSystemComponent.Links;
     strictProps: DesignSystemComponent.StrictProps;
-    requiredProps: 'componentId';
+    requiredProps: 'entityId';
     apiName: 'DesignSystemComponent';
-    description: 'A reusable UI component from the DADS (Digital Agency Design System) library.';
+    description: 'A reusable UI component from the jp-go-digital-design-system library that can be promoted into the catalog surface.';
     displayName: 'Design System Component';
     icon: {
       type: 'blueprint';
@@ -146,24 +169,31 @@ export interface DesignSystemComponent extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      surfaceRecord: $ObjectMetadata.Link<CatalogSurface, false>;
+      catalogSurfaces: $ObjectMetadata.Link<CatalogSurface, true>;
+      registryEntries: $ObjectMetadata.Link<RegistryEntry, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'componentId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'ComponentId'
+       *   display name: 'CanonicalTargetId'
        */
-      componentId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ComponentCategory'
+       */
+      componentCategory: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -185,6 +215,12 @@ export interface DesignSystemComponent extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -197,27 +233,27 @@ export interface DesignSystemComponent extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsUsedInCatalog'
+       *   display name: 'IsPromoted'
        */
-      isUsedInCatalog: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isPromoted: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastUpdated'
+       *   display name: 'OntologyVerificationState'
        */
-      lastUpdated: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LibraryVersion'
+       *   display name: 'PromotedAt'
        */
-      libraryVersion: $PropertyDef<'string', 'nullable', 'single'>;
+      promotedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SurfaceId'
+       *   display name: 'RepositoryAnchorId'
        */
-      surfaceId: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -227,13 +263,19 @@ export interface DesignSystemComponent extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'UsageCount'
+       */
+      usageCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.DesignSystemComponent';
     status: 'ACTIVE';
-    titleProperty: 'componentId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -243,7 +285,7 @@ export const DesignSystemComponent = {
   type: 'object',
   apiName: 'DesignSystemComponent',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'componentId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.DesignSystemComponent',
